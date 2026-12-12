@@ -132,6 +132,5 @@ module = [
     "pandas",
     "scipy.interpolate",
     "pydantic_settings",
-    "fast_sugiyama",
 ]
 ignore_missing_imports = true
