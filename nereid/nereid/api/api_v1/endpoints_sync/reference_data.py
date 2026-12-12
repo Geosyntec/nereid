@@ -19,13 +19,16 @@ router = APIRouter()
 async def get_reference_data_file(
     context: dict = Depends(get_valid_context), filename: str = ""
 ) -> FileResponse:
-    filepath = Path(context.get("data_path", "")) / filename
-    state, region = context["state"], context["region"]
+    base = Path(context.get("data_path", "")).resolve()
+    filepath = (base / filename).resolve()
+    if not filepath.is_relative_to(base):
+        raise HTTPException(400, "Invalid filename")
 
     if filepath.is_file():
         return FileResponse(filepath)
 
     else:
+        state, region = context["state"], context["region"]
         detail = f"state '{state}', region '{region}', or filename '{filename}' not found. {filepath}"
         raise HTTPException(status_code=400, detail=detail)
 
