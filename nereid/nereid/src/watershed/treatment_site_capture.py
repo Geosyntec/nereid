@@ -86,6 +86,8 @@ def _compute_site_volume_capture(data: dict[str, Any], vol_col: str) -> dict[str
     for facility_data in facilities:
         site_fraction = facility_data["area_pct"] / 100
         facility_data[f"{vol_col}_inflow"] = site_inflow_volume * site_fraction
+        facility_data["node_errors"] = []
+        facility_data["node_warnings"] = []
 
         facility_data = compute_simple_facility_volume_capture(
             facility_data, vol_col=vol_col
@@ -139,8 +141,6 @@ def compute_site_wet_weather_load_reduction(
             conc_col = param["conc_col"]
 
             load_to_conc_factor = param["load_to_conc_factor"]
-            conc_to_load_factor = param["conc_to_load_factor"]
-
             conc_to_load_factor = param["conc_to_load_factor"]
 
             influent_conc = facility_data[f"{conc_col}_influent"] = data[
