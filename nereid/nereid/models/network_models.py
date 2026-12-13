@@ -126,7 +126,8 @@ class ValidGraph(Graph):
     @model_validator(mode="after")
     def validate_graph(self) -> Self:
         result = validate_network(self.model_dump(by_alias=True))
-        assert result.get("isvalid"), result
+        if not result.get("isvalid"):
+            raise ValueError(result)
         return self
 
 

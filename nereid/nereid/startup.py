@@ -27,7 +27,8 @@ def get_redis():
 
     redis_conn = redis.Redis.from_url(CELERY_BROKER_URL)
     try:
-        assert redis_conn.ping()
+        if not redis_conn.ping():
+            raise ConnectionError("redis did not respond to ping.")
     except Exception as e:
         logger.error(e)
         raise e

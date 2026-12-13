@@ -29,9 +29,10 @@ class SimpleFacilityBase(_Base):
             v = 0.0
         else:
             v = float(v)
-            assert 0.0 <= v <= 100.0, (
-                "Error: This value must be a number between 0.0 - 100.0."
-            )
+            if not 0.0 <= v <= 100.0:
+                raise ValueError(
+                    "Error: This value must be a number between 0.0 - 100.0."
+                )
         return v
 
 
@@ -45,10 +46,12 @@ class SimpleFacility(SimpleFacilityBase):
                 data["retained_pct"] = 0.0
             else:
                 v = float(v)
-                assert 0.0 <= v <= 100.0, "retained percent must be between 0.0-100.0"
-                assert v <= float(data.get("captured_pct", 0.0)), (
-                    "retained percent must be less than or equal to captured percent"
-                )
+                if not 0.0 <= v <= 100.0:
+                    raise ValueError("retained percent must be between 0.0-100.0")
+                if not v <= float(data.get("captured_pct", 0.0)):
+                    raise ValueError(
+                        "retained percent must be less than or equal to captured percent"
+                    )
         return data
 
 
@@ -60,7 +63,8 @@ class SimpleTmntFacility(SimpleFacilityBase):
             v = data.get("retained_pct")
             if v is not None:
                 v = float(v)
-                assert abs(v) <= 1e-6, "retained percent must be zero."
+                if not abs(v) <= 1e-6:
+                    raise ValueError("retained percent must be zero.")
             data["retained_pct"] = 0.0
         return data
 
@@ -73,9 +77,8 @@ class SimpleRetFacility(SimpleFacilityBase):
             v = data.get("retained_pct")
             if v is not None:
                 v = float(v)
-                assert v == data.get("captured_pct"), (
-                    "retained must equal captured for retention BMPs"
-                )
+                if not v == data.get("captured_pct"):
+                    raise ValueError("retained must equal captured for retention BMPs")
             data["retained_pct"] = float(data.get("captured_pct", 0.0))
         return data
 
@@ -235,7 +238,8 @@ class PermPoolFacility(FacilityBase):
         if isinstance(data, dict):  # pragma: no branch
             pool = data.get("pool_volume_cuft") or 0.0
             tmnt = data.get("treatment_volume_cuft") or 0.0
-            assert (pool + tmnt) > 0.0, "facility must have pool or treatment volume."
+            if not (pool + tmnt) > 0.0:
+                raise ValueError("facility must have pool or treatment volume.")
         return data
 
 

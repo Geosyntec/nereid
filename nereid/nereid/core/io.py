@@ -225,7 +225,11 @@ def parse_joins(
                 f"unable to merge {tablename} in {config_section}:{config_object}\n{e}"
             )
 
-    assert len(df) == len(df_input)
+    if len(df) != len(df_input):
+        raise ValueError(
+            f"ERROR: joins for {config_section}:{config_object} changed the number "
+            f"of rows from {len(df_input)} to {len(df)}."
+        )
 
     return df, messages
 
