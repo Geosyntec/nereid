@@ -80,7 +80,7 @@ def land_surface_loading(
                     detailed_results.infer_objects().fillna(0).to_dict(orient="records")
                 )
         else:  # pragma: no cover
-            response["warning"].append("WARNING: no land surface input data provided.")
+            response["errors"].append("WARNING: no land surface input data provided.")
 
     except Exception as e:  # pragma: no cover
         response["errors"].append(str(e))
