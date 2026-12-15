@@ -1,9 +1,11 @@
+import json
+
 import networkx as nx
 import pytest
 
 from nereid.models import network_models
 from nereid.src.network.utils import clean_graph_dict
-from nereid.tests.utils import poll_testclient_url
+from nereid.tests.utils import get_test_data, poll_testclient_url
 
 
 @pytest.mark.parametrize(
@@ -300,3 +302,12 @@ def test_get_render_solution_sequence_bad_media_type(
         svg_response = client.get(result_route + "/img?media_type=png")
         assert svg_response.status_code == 400
         assert "media_type not supported" in svg_response.content.decode()
+
+
+def test_post_solution_sequence_rejects_invalid_graph(client):
+    graph = json.loads(get_test_data("network_validate_is_invalid_cycle.json"))
+
+    response = client.post("api/v1/network/solution_sequence", json=graph)
+
+    assert response.status_code == 422, response.content
+    assert "node_cycles" in response.text
