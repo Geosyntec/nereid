@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.requests import Request
 from fastapi.responses import FileResponse, ORJSONResponse
 
-from nereid.api.utils import get_valid_context, templates
+from nereid.api.utils import get_valid_context, resolve_data_file, templates
 from nereid.core.io import load_file, load_json, load_ref_data
 from nereid.models.reference_models import ReferenceDataResponse
 from nereid.src.nomograph.nomo import load_nomograph_mapping
@@ -19,10 +19,7 @@ router = APIRouter()
 async def get_reference_data_file(
     context: dict = Depends(get_valid_context), filename: str = ""
 ) -> FileResponse:
-    base = Path(context.get("data_path", "")).resolve()
-    filepath = (base / filename).resolve()
-    if not filepath.is_relative_to(base):
-        raise HTTPException(400, "Invalid filename")
+    filepath = resolve_data_file(context, filename)
 
     if filepath.is_file():
         return FileResponse(filepath)
@@ -42,7 +39,7 @@ async def get_reference_data_file(
 async def get_reference_data_json(
     context: dict = Depends(get_valid_context), filename: str = ""
 ) -> dict[str, Any]:
-    filepath = Path(context.get("data_path", "")) / filename
+    filepath = resolve_data_file(context, filename)
     state, region = context["state"], context["region"]
 
     if filepath.is_file():
