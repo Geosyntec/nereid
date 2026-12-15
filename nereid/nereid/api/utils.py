@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Any
 
 from fastapi import HTTPException, Request
@@ -30,3 +31,17 @@ def get_valid_context(
     request.app._context_cache[key] = context
 
     return context
+
+
+def resolve_data_file(context: dict[str, Any], filename: str) -> Path:
+    """Return the path of `filename` inside the context's data directory.
+
+    The request is rejected if the path resolves to anywhere outside that directory,
+    e.g., via '..' segments or an absolute path.
+    """
+    base = Path(context.get("data_path", "")).resolve()
+    filepath = (base / filename).resolve()
+    if not filepath.is_relative_to(base):
+        raise HTTPException(status_code=400, detail="Invalid filename")
+
+    return filepath
