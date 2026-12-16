@@ -1,13 +1,12 @@
 from typing import Any
 
 from fastapi import APIRouter, Request
-from fastapi.responses import ORJSONResponse
 
 import nereid.bg_worker as bg
 from nereid.api.async_utils import standard_json_response
 from nereid.models.response_models import JSONAPIResponse
 
-router = APIRouter(prefix="/task", default_response_class=ORJSONResponse)
+router = APIRouter(prefix="/task")
 
 
 @router.get("/ping", response_model=JSONAPIResponse)

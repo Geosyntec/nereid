@@ -2,7 +2,7 @@ from typing import Any
 
 import networkx as nx
 from fastapi import APIRouter, Body, Query
-from fastapi.responses import ORJSONResponse, StreamingResponse
+from fastapi.responses import StreamingResponse
 
 from nereid.models import network_models
 from nereid.src import tasks
@@ -16,7 +16,6 @@ router = APIRouter()
     "/network/validate",
     tags=["network", "validate"],
     response_model=network_models.NetworkValidationResponse,
-    response_class=ORJSONResponse,
 )
 async def validate_network(
     graph: network_models.Graph = Body(
@@ -33,7 +32,6 @@ async def validate_network(
     "/network/subgraph",
     tags=["network", "subgraph"],
     response_model=network_models.SubgraphResponse,
-    response_class=ORJSONResponse,
 )
 async def subgraph_network(
     subgraph_req: network_models.SubgraphRequest = Body(...),
@@ -73,7 +71,6 @@ async def subgraph_network_as_img(
     "/network/solution_sequence",
     tags=["network", "sequence"],
     response_model=network_models.SolutionSequenceResponse,
-    response_class=ORJSONResponse,
 )
 async def network_solution_sequence(
     graph: network_models.ValidGraph = Body(

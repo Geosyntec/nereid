@@ -5,7 +5,7 @@ from typing import Any, Callable
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.requests import Request
-from fastapi.responses import FileResponse, ORJSONResponse
+from fastapi.responses import FileResponse
 
 from nereid.api.utils import get_valid_context, resolve_data_file, templates
 from nereid.core.io import load_file, load_json, load_ref_data
@@ -34,7 +34,6 @@ async def get_reference_data_file(
     "/reference_data",
     tags=["reference_data"],
     response_model=ReferenceDataResponse,
-    response_class=ORJSONResponse,
 )
 async def get_reference_data_json(
     context: dict = Depends(get_valid_context), filename: str = ""
@@ -106,7 +105,6 @@ async def get_nomograph(
 @router.get(
     "/reference_data/{table}",
     tags=["reference_data"],
-    response_class=ORJSONResponse,
 )
 async def get_reference_data_table(
     table: str, context: dict = Depends(get_valid_context)

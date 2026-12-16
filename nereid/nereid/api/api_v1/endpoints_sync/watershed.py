@@ -1,7 +1,6 @@
 from typing import Any
 
 from fastapi import APIRouter, Depends
-from fastapi.responses import ORJSONResponse
 
 from nereid.api.utils import get_valid_context
 from nereid.models.treatment_facility_models import (
@@ -34,7 +33,6 @@ def validate_watershed_request(
     "/watershed/solve",
     tags=["watershed", "main"],
     response_model=WatershedResponse,
-    response_class=ORJSONResponse,
 )
 async def post_solve_watershed(
     watershed_pkg: tuple[dict[str, Any], dict[str, Any]] = Depends(
