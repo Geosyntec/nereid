@@ -16,14 +16,14 @@ WORKDIR /nereid
 CMD ["bash", "-c", "while true; do sleep 1; done"]
 
 
-FROM redis:8.12.2-alpine3.23 AS redis
+FROM valkey/valkey:9.2.2-alpine3.25 AS redis
 COPY nereid/redis.conf /redis.conf
-CMD ["redis-server", "/redis.conf"]
+CMD ["valkey-server", "/redis.conf"]
 
 
 FROM python:3.14.11-alpine3.25 AS flower
 RUN apk add --no-cache ca-certificates tzdata && update-ca-certificates
-RUN pip install --no-cache-dir redis==8.2.1 flower==2.2.0 celery==5.7.0
+RUN pip install --no-cache-dir redis==8.2.1 flower==2.2.0 "celery[redis]==5.7.0"
 ENV PYTHONUNBUFFERED=1 PYTHONHASHSEED=random PYTHONDONTWRITEBYTECODE=1
 ENV FLOWER_DATA_DIR=/data
 ENV PYTHONPATH=${FLOWER_DATA_DIR}
