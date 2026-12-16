@@ -211,7 +211,7 @@ def generate_random_treatment_facility_request_node(
     dct["design_storm_depth_inches"] = numpy.random.uniform(0.75, 1.5)
 
     if "total_volume_cuft" in dct:
-        dct["total_volume_cuft"] = 50000 * numpy.random.random()
+        dct["total_volume_cuft"] = numpy.random.uniform(100, 50000)
 
     if "tributary_area_tc_min" in dct:
         dct["tributary_area_tc_min"] = int(numpy.random.choice(range(5, 60, 5)))
@@ -253,10 +253,10 @@ def generate_random_treatment_facility_request_node(
         dct["treatment_drawdown_time_hr"] = 720 * numpy.random.random()
 
     if "winter_demand_cfs" in dct:
-        dct["winter_demand_cfs"] = 2 * numpy.random.random()
+        dct["winter_demand_cfs"] = numpy.random.uniform(0.1, 2)
 
     if "summer_demand_cfs" in dct:
-        dct["summer_demand_cfs"] = 2 * numpy.random.random()
+        dct["summer_demand_cfs"] = numpy.random.uniform(0.1, 2)
 
     return dct
 
