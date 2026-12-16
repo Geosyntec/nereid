@@ -173,7 +173,7 @@ class NomographBase:
         self._interp_kwargs = interp_kwargs
 
         self._nomo: Callable | None = None
-        self._ct2di: Callable | None = None
+        self._ct2di: CT2DI | None = None
 
     @property
     def interp_kwargs(self) -> dict[str, Any]:  # pragma: no cover

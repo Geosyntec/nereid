@@ -57,7 +57,7 @@ where = ["nereid"]
 
 [project.optional-dependencies]
 extras = ["matplotlib", "fast_sugiyama"]
-async-worker = ["celery[redis]", "nereid-engine[extras]"]
+async-worker = ["celery[redis]", "tenacity", "nereid-engine[extras]"]
 base-app = [
     "fastapi",
     "brotli-asgi",
