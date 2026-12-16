@@ -2,7 +2,6 @@ from typing import Any
 
 from fastapi import APIRouter, Body, HTTPException, Query
 from fastapi.requests import Request
-from fastapi.responses import ORJSONResponse
 
 import nereid.bg_worker as bg
 from nereid.api.async_utils import (
@@ -20,7 +19,6 @@ router = APIRouter()
     "/network/validate",
     tags=["network", "validate"],
     response_model=network_models.NetworkValidationResponse,
-    response_class=ORJSONResponse,
 )
 async def validate_network(
     request: Request,
@@ -37,7 +35,6 @@ async def validate_network(
     "/network/validate/{task_id}",
     tags=["network", "validate"],
     response_model=network_models.NetworkValidationResponse,
-    response_class=ORJSONResponse,
 )
 async def get_validate_network_result(request: Request, task_id: str) -> dict[str, Any]:
     task = bg.validate_network.AsyncResult(task_id, app=router)  # type: ignore
@@ -48,7 +45,6 @@ async def get_validate_network_result(request: Request, task_id: str) -> dict[st
     "/network/subgraph",
     tags=["network", "subgraph"],
     response_model=network_models.SubgraphResponse,
-    response_class=ORJSONResponse,
 )
 async def subgraph_network(
     request: Request,
@@ -63,7 +59,6 @@ async def subgraph_network(
     "/network/subgraph/{task_id}",
     tags=["network", "subgraph"],
     response_model=network_models.SubgraphResponse,
-    response_class=ORJSONResponse,
 )
 async def get_subgraph_network_result(request: Request, task_id: str) -> dict[str, Any]:
     task = bg.network_subgraphs.AsyncResult(task_id, app=router)  # type: ignore
@@ -74,7 +69,6 @@ async def get_subgraph_network_result(request: Request, task_id: str) -> dict[st
     "/network/subgraph/{task_id}/img",
     tags=["network", "visualize"],
     response_model=network_models.SubgraphResponse,
-    response_class=ORJSONResponse,
 )
 async def get_subgraph_network_as_img(
     request: Request,
@@ -115,7 +109,6 @@ async def get_subgraph_network_as_img(
     "/network/solution_sequence",
     tags=["network", "sequence"],
     response_model=network_models.SolutionSequenceResponse,
-    response_class=ORJSONResponse,
 )
 async def network_solution_sequence(
     request: Request,
@@ -136,7 +129,6 @@ async def network_solution_sequence(
     "/network/solution_sequence/{task_id}",
     tags=["network", "sequence"],
     response_model=network_models.SolutionSequenceResponse,
-    response_class=ORJSONResponse,
 )
 async def get_network_solution_sequence(
     request: Request, task_id: str
@@ -149,7 +141,6 @@ async def get_network_solution_sequence(
     "/network/solution_sequence/{task_id}/img",
     tags=["network", "sequence", "visualize"],
     response_model=network_models.SolutionSequenceResponse,
-    response_class=ORJSONResponse,
 )
 async def get_network_solution_sequence_as_img(
     request: Request,

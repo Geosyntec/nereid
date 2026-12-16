@@ -1,7 +1,6 @@
 from typing import Any
 
 from fastapi import APIRouter, Body, Depends, Request
-from fastapi.responses import ORJSONResponse
 
 import nereid.bg_worker as bg
 from nereid.api.async_utils import run_task, standard_json_response
@@ -18,7 +17,6 @@ router = APIRouter()
     "/land_surface/loading",
     tags=["land_surface", "loading"],
     response_model=LandSurfaceResponse,
-    response_class=ORJSONResponse,
 )
 async def calculate_loading(
     request: Request,
@@ -39,7 +37,6 @@ async def calculate_loading(
     "/land_surface/loading/{task_id}",
     tags=["land_surface", "loading"],
     response_model=LandSurfaceResponse,
-    response_class=ORJSONResponse,
 )
 async def get_land_surface_loading_result(
     request: Request,

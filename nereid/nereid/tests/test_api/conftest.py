@@ -4,11 +4,39 @@ from itertools import product
 
 import networkx as nx
 import pytest
+from fastapi import routing
 from fastapi.testclient import TestClient
 
 from nereid.factory import create_app
 from nereid.src.network.utils import clean_graph_dict
 from nereid.tests.utils import generate_n_random_valid_watershed_graphs, get_test_data
+
+
+@pytest.fixture(scope="session", autouse=True)
+def require_pydantic_json():
+    """Fail any API test whose JSON response skipped FastAPI's Pydantic serializer.
+
+    FastAPI serializes with one Pydantic `dump_json` pass only when a route has a
+    response model and no explicit `response_class`. A route that sets a class, even
+    `JSONResponse`, gets a slower serializer with different output.
+
+    This wraps a FastAPI internal. If FastAPI renames the function or its arguments,
+    the fixture raises instead of passing without checking. See
+    `nereid.api.utils.json_response` for what to do then.
+    """
+    serialize_response = routing.serialize_response
+
+    async def checked_serialize_response(**kwargs):
+        if kwargs["field"] is not None and not kwargs["dump_json"]:  # pragma: no cover
+            raise AssertionError(
+                "A route with a response model did not use FastAPI's Pydantic JSON "
+                "serializer. Remove `response_class` from the route and its router."
+            )
+        return await serialize_response(**kwargs)
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(routing, "serialize_response", checked_serialize_response)
+        yield
 
 
 @pytest.fixture(scope="module")
