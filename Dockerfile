@@ -4,26 +4,26 @@
 # pattern is able to reduce each image to ~250MB but takes considerable
 # time to build and is considerably more complex for scipy and pandas.
 
-FROM node:24.10-trixie AS frontend
+FROM node:26.15-trixie AS frontend
 WORKDIR /app
 COPY ./nereid/nereid/static/frontend .
 RUN npm install . && npm run build
 CMD ["bash", "-c", "while true; do sleep 1; done"]
 
 
-FROM python:3.13.8-trixie AS nereid_install
+FROM python:3.14.11-trixie AS nereid_install
 WORKDIR /nereid
 CMD ["bash", "-c", "while true; do sleep 1; done"]
 
 
-FROM redis:8.6.2-alpine3.23 AS redis
+FROM redis:8.12.2-alpine3.23 AS redis
 COPY nereid/redis.conf /redis.conf
 CMD ["redis-server", "/redis.conf"]
 
 
-FROM python:3.13.13-alpine3.23 AS flower
+FROM python:3.14.11-alpine3.25 AS flower
 RUN apk add --no-cache ca-certificates tzdata && update-ca-certificates
-RUN pip install --no-cache-dir redis==6.4.0 flower==2.2.0 celery==5.6.3
+RUN pip install --no-cache-dir redis==8.2.1 flower==2.2.0 celery==5.7.0
 ENV PYTHONUNBUFFERED=1 PYTHONHASHSEED=random PYTHONDONTWRITEBYTECODE=1
 ENV FLOWER_DATA_DIR=/data
 ENV PYTHONPATH=${FLOWER_DATA_DIR}
@@ -42,7 +42,7 @@ EXPOSE 5555
 CMD ["celery", "flower"]
 
 
-FROM python:3.13.13-trixie AS core-env
+FROM python:3.14.11-trixie AS core-env
 RUN apt-get update && apt-get install -y build-essential curl
 ADD https://astral.sh/uv/0.11.7/install.sh /install.sh
 RUN sh /install.sh && rm /install.sh
@@ -69,7 +69,7 @@ RUN  uv pip install --no-cache \
     -r /requirements_dev.txt
 
 
-FROM python:3.13.13-slim-trixie AS core-runtime
+FROM python:3.14.11-slim-trixie AS core-runtime
 WORKDIR /nereid
 ENV PYTHONPATH=/nereid
 ENV PATH=/opt/venv/bin:$PATH
@@ -107,7 +107,7 @@ COPY --chmod=755 nereid/scripts /
 CMD ["bash", "-c", "while true; do sleep 1; done"]
 
 
-FROM python:3.14-trixie AS nereid-edge
+FROM python:3.16-trixie AS nereid-edge
 ADD https://astral.sh/uv/install.sh /install.sh
 RUN sh /install.sh && rm /install.sh
 ENV PATH=/opt/venv/bin:/root/.local/bin/:$PATH
