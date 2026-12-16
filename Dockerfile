@@ -108,7 +108,7 @@ CMD ["bash", "-c", "while true; do sleep 1; done"]
 
 
 FROM python:3.14-trixie AS nereid-edge
-ADD https://astral.sh/uv/latest/install.sh /install.sh
+ADD https://astral.sh/uv/install.sh /install.sh
 RUN sh /install.sh && rm /install.sh
 ENV PATH=/opt/venv/bin:/root/.local/bin/:$PATH
 COPY requirements /
