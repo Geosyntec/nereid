@@ -29,7 +29,6 @@ classifiers = [
 ]
 dependencies = [
     "networkx>=3.4,<3.5",
-    "orjson",
     "pandas",
     "Pint",
     "pydantic>=2",

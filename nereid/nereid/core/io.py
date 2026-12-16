@@ -6,9 +6,9 @@ from pathlib import Path
 from typing import Any, TypeAlias
 
 import numpy
-import orjson as json
 import pandas
 import yaml
+from pydantic_core import from_json
 
 logger = logging.getLogger("nereid.core")
 
@@ -46,7 +46,7 @@ def load_multiple_cfgs(files: list[PathType]) -> dict[str, Any]:
 def load_json(filepath: PathType) -> dict[str, Any]:
     """load cached json file"""
     f = load_file(filepath)
-    contents: dict[str, Any] = json.loads(f)
+    contents: dict[str, Any] = from_json(f)
     return contents
 
 

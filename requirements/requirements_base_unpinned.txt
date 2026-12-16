@@ -1,7 +1,6 @@
 matplotlib
 networkx>=3.4,<3.5
 fast-sugiyama>=0.5
-orjson
 pandas
 Pint
 pydantic>=2.4,<3.0

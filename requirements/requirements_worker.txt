@@ -46,8 +46,6 @@ numpy==2.4.4
     #   matplotlib
     #   pandas
     #   scipy
-orjson==3.11.8
-    # via -r requirements/requirements_base_unpinned.txt
 packaging==26.1
     # via
     #   kombu
