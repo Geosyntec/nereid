@@ -1,3 +1,5 @@
 mypy
 pre-commit
 ruff
+types-PyYAML
+scipy-stubs[scipy]
