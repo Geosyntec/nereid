@@ -70,7 +70,7 @@ app = ["nereid-engine[async-worker]", "nereid-engine[base-app]"]
 test = [
     "nereid-engine[extras]",
     "coverage",
-    "httpx",
+    "httpx2",
     "pytest",
     "pytest-cov",
     "pytest-xdist",
