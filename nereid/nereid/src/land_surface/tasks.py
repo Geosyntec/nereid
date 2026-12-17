@@ -73,11 +73,15 @@ def land_surface_loading(
             )
             summary_results["node_type"] = "land_surface"
 
-            response["summary"] = summary_results.fillna(0).to_dict(orient="records")
+            response["summary"] = summary_results.to_dict(orient="records")
 
             if details:
+                # A field that the reference data did not supply is NaN. JSON has no
+                # NaN, and pandas holds None only in object columns.
                 response["details"] = (
-                    detailed_results.infer_objects().fillna(0).to_dict(orient="records")
+                    detailed_results.astype(object)
+                    .where(detailed_results.notna(), None)
+                    .to_dict(orient="records")
                 )
         else:  # pragma: no cover
             response["errors"].append("WARNING: no land surface input data provided.")
