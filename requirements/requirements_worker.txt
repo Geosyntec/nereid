@@ -38,7 +38,7 @@ kombu==5.7.0
     # via celery
 matplotlib==3.11.2
     # via -r requirements/requirements_base_unpinned.txt
-networkx==3.4.2
+networkx==3.7
     # via -r requirements/requirements_base_unpinned.txt
 numpy==2.5.5
     # via
@@ -68,7 +68,7 @@ pydantic-core==2.50.5
     # via pydantic
 pydantic-settings==2.16.4
     # via -r requirements/requirements_base_unpinned.txt
-pyparsing==3.3.3
+pyparsing==3.3.4
     # via matplotlib
 python-dateutil==2.9.0.post0
     # via

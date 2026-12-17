@@ -1,13 +1,14 @@
 [build-system]
-requires = ["setuptools>=64.0"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "nereid-engine"
 description = "Water quality engine for computing graph-based land surface load aggregation and BMP effectiveness."
 readme = "README.md"
-requires-python = ">=3.10"
-license = { "text" = "BSD-3-Clause" }
+requires-python = ">=3.13"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
 # url = "https://github.com/Geosyntec/nereid"
 authors = [{ name = "Austin Orr", email = "aorr@geosyntec.com" }]
 classifiers = [
@@ -16,19 +17,18 @@ classifiers = [
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Typing :: Typed",
     "Development Status :: 5 - Production/Stable",
     "Environment :: Web Environment",
     "Framework :: FastAPI",
     "Framework :: Celery",
     "Framework :: Pydantic",
-    "License :: OSI Approved :: BSD License",
 ]
 dependencies = [
-    "networkx>=3.4,<3.5",
+    "networkx>=3.4",
     "pandas",
     "Pint",
     "pydantic>=2",
@@ -100,7 +100,7 @@ select = [
     "PERF", # Perflint
 ]
 ignore = [
-    "E501", # line too long, handled by black
+    "E501", # line too long, handled by ruff format
 ]
 
 [tool.ruff.lint.per-file-ignores]

@@ -95,13 +95,13 @@ markupsafe==3.0.4
     # via jinja2
 matplotlib==3.11.2
     # via -r requirements/requirements_base_unpinned.txt
-mypy==2.4.1
+mypy==2.5.0
     # via -r requirements/requirements_lint_unpinned.txt
 mypy-extensions==1.2.0
     # via
     #   librt
     #   mypy
-networkx==3.4.2
+networkx==3.7
     # via -r requirements/requirements_base_unpinned.txt
 nodeenv==1.12.0
     # via pre-commit
@@ -157,7 +157,7 @@ pydantic-settings==2.16.4
     # via -r requirements/requirements_base_unpinned.txt
 pygments==2.21.0
     # via pytest
-pyparsing==3.3.3
+pyparsing==3.3.4
     # via matplotlib
 pytest==9.2.0
     # via
@@ -203,7 +203,7 @@ starlette==1.10.0
     #   fastapi
 tenacity==9.2.1
     # via -r requirements/requirements_app_async_unpinned.txt
-types-pyyaml==6.0.12.20261215
+types-pyyaml==6.0.12.20261216
     # via -r requirements/requirements_lint_unpinned.txt
 typing-extensions==4.16.0
     # via
@@ -226,7 +226,7 @@ typing-inspection==0.4.5
     #   pydantic-settings
 tzlocal==5.4.5
     # via celery
-uvicorn==0.57.0
+uvicorn==0.58.0
     # via -r requirements/requirements_app_unpinned.txt
 uvloop==0.24.0
     # via -r requirements/requirements_app_unpinned.txt

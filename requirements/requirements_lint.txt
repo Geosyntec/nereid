@@ -14,7 +14,7 @@ identify==2.6.20
     # via pre-commit
 librt==0.17.0
     # via mypy
-mypy==2.4.1
+mypy==2.5.0
     # via -r requirements/requirements_lint_unpinned.txt
 mypy-extensions==1.2.0
     # via
@@ -49,7 +49,7 @@ scipy==1.18.1
     # via scipy-stubs
 scipy-stubs==1.18.1.1
     # via -r requirements/requirements_lint_unpinned.txt
-types-pyyaml==6.0.12.20261215
+types-pyyaml==6.0.12.20261216
     # via -r requirements/requirements_lint_unpinned.txt
 typing-extensions==4.16.0
     # via mypy
