@@ -56,7 +56,7 @@ class JSONLogFormatter(logging.Formatter):  # pragma: no cover
                 record.created, tz=dt.timezone.utc
             ).isoformat(),
         }
-        if record.exc_info is not None:
+        if record.exc_info:
             always_fields["exc_info"] = self.formatException(record.exc_info)
 
         if record.stack_info is not None:
