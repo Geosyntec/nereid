@@ -10,8 +10,13 @@ def clean_land_surface_dataframe(df: pandas.DataFrame) -> pandas.DataFrame:
     """this function cleans up the imperviousness passed by the client and uses
     the new value to recompute the impervious area in acres. This is used in case
     imperviousness has been remapped in the config file.
+
+    It also counts missing numbers as 0. A land surface whose surface_key does not
+    join to the reference data has no coefficients, concentrations or rainfall, so
+    it adds no runoff or load. The join has already added a warning to the errors.
     """
 
+    df = df.fillna(dict.fromkeys(df.select_dtypes("number").columns, 0))
     df["imp_pct"] = df["imp_pct"].clip(0, 100)
     df["imp_area_acres"] = df["area_acres"] * (df["imp_pct"] / 100)
 
@@ -54,14 +59,10 @@ def detailed_volume_loading_results(df: pandas.DataFrame) -> pandas.DataFrame:
     df["perv_eff_area_acres"] = df["perv_ro_coeff"] * df["perv_area_acres"]
     df["eff_area_acres"] = df["imp_eff_area_acres"] + df["perv_eff_area_acres"]
     df["ro_coeff"] = df["eff_area_acres"] / df["area_acres"]
-    df["developed_area_acres"] = numpy.where(
-        df["is_developed"]
-        # Missing floats coerce to nan, which is not eq to 1.0. Missing ints raise.
-        .astype(float)
-        .eq(1.0),
-        df["area_acres"],
-        0,
-    )
+    # A missing value (no land_use to remap) coerces to nan, which is not eq to 1.0,
+    # so it counts as not developed. Store the bool, so the results show the value used.
+    df["is_developed"] = df["is_developed"].astype(float).eq(1.0)
+    df["developed_area_acres"] = numpy.where(df["is_developed"], df["area_acres"], 0)
 
     return df
 
@@ -212,7 +213,7 @@ def summary_loading_results(
     df["imp_pct"] = 100 * (df["imp_area_acres"] / df["area_acres"])
     df["ro_coeff"] = df["eff_area_acres"] / df["area_acres"]
 
-    df.reset_index(inplace=True)
+    df = df.reset_index()
 
     for param in wet_weather_parameters:
         conc_col = param["conc_col"]
