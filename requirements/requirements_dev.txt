@@ -9,7 +9,7 @@ annotated-types==0.8.0
 anyio==4.16.0
     # via
     #   fastapi
-    #   httpx
+    #   httpx2
     #   starlette
     #   watchfiles
 ast-serialize==0.13.1
@@ -22,10 +22,6 @@ brotli-asgi==1.7.0
     # via -r requirements/requirements_app_unpinned.txt
 celery==5.7.0
     # via -r requirements/requirements_app_async_unpinned.txt
-certifi==2026.11.20
-    # via
-    #   httpcore
-    #   httpx
 cfgv==3.5.0
     # via pre-commit
 click==8.5.1
@@ -69,18 +65,18 @@ fonttools==4.69.1
     # via matplotlib
 h11==0.16.0
     # via
-    #   httpcore
+    #   httpcore2
     #   uvicorn
-httpcore==1.0.9
-    # via httpx
-httpx==0.29.0
+httpcore2==2.18.1
+    # via httpx2
+httpx2==2.18.1
     # via -r requirements/requirements_dev_unpinned.txt
 identify==2.6.20
     # via pre-commit
 idna==3.22
     # via
     #   anyio
-    #   httpx
+    #   httpx2
 iniconfig==2.3.1
     # via pytest
 jinja2==3.1.6
@@ -203,6 +199,10 @@ starlette==1.10.0
     #   fastapi
 tenacity==9.2.1
     # via -r requirements/requirements_app_async_unpinned.txt
+truststore==0.10.5
+    # via
+    #   httpcore2
+    #   httpx2
 types-pyyaml==6.0.12.20261216
     # via -r requirements/requirements_lint_unpinned.txt
 typing-extensions==4.16.0
