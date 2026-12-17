@@ -98,6 +98,7 @@ select = [
     "C",    # flake8-comprehensions
     "B",    # flake8-bugbear
     "PERF", # Perflint
+    "S101", # assert: python -O strips asserts, so runtime checks must raise
 ]
 ignore = [
     "E501", # line too long, handled by ruff format
@@ -112,6 +113,9 @@ ignore = [
 ]
 "**/nereid/factory.py" = [
     "B008", # do not perform function calls in argument defaults
+]
+"**/tests/*" = [
+    "S101", # pytest uses assert
 ]
 
 [[tool.mypy.overrides]]
