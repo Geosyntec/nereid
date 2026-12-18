@@ -42,14 +42,13 @@ EXPOSE 5555
 CMD ["celery", "flower"]
 
 
-FROM python:3.14.11-trixie AS core-env
-RUN apt-get update && apt-get install -y build-essential curl
-ADD https://astral.sh/uv/0.11.7/install.sh /install.sh
-RUN sh /install.sh && rm /install.sh
+# The slim base has no compiler, so every pinned dependency must have a wheel.
+FROM python:3.14.11-slim-trixie AS core-env
+COPY --from=ghcr.io/astral-sh/uv:0.13.17 /uv /uvx /bin/
 ENV VIRTUAL_ENV=/opt/venv \
     UV_PYTHON_DOWNLOADS=0 \
     UV_LINK_MODE=copy \
-    PATH=/opt/venv/bin:/root/.local/bin/:$PATH
+    PATH=/opt/venv/bin:$PATH
 COPY requirements/requirements_worker.txt /requirements_worker.txt
 RUN uv venv /opt/venv && \
     uv pip install --no-cache -r /requirements_worker.txt
@@ -99,17 +98,14 @@ CMD ["bash", "/start.sh"]
 
 FROM core-runtime AS nereid-tests
 COPY --from=test-env /opt/venv /opt/venv
-# COPY .coveragerc /nereid/.coveragerc
-# COPY conftest.py /nereid/conftest.py
 COPY pyproject.toml /nereid/pyproject.toml
 COPY --chmod=755 nereid/scripts /
 ## This will make the container wait, doing nothing, but alive
 CMD ["bash", "-c", "while true; do sleep 1; done"]
 
 
-FROM python:3.16-trixie AS nereid-edge
-ADD https://astral.sh/uv/install.sh /install.sh
-RUN sh /install.sh && rm /install.sh
+FROM python:3.15-slim-trixie AS nereid-edge
+COPY --from=ghcr.io/astral-sh/uv:0.13.17 /uv /uvx /bin/
 ENV PATH=/opt/venv/bin:/root/.local/bin/:$PATH
 COPY requirements /
 RUN uv venv /opt/venv && \
