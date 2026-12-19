@@ -112,7 +112,7 @@ class NTFacility(_Base):
 
 
 class FlowFacility(FacilityBase):
-    treatment_rate_cfs: float
+    treatment_rate_cfs: float = Field(..., ge=0.0)
     tributary_area_tc_min: float = Field(5.0, le=60)
     _constructor: str = "flow_facility_constructor"
 
@@ -136,8 +136,10 @@ class LowFlowFacility(FacilityBase):
                 "One or both of 'treatment_rate_cfs' and 'design_capacity_cfs' are required."
             )
         else:
-            values[_fields[0]] = values.get(_fields[0], values.get(_fields[1]))
-            values[_fields[1]] = values.get(_fields[1], values.get(_fields[0]))
+            if values.get(_fields[0]) is None:
+                values[_fields[0]] = values[_fields[1]]
+            if values.get(_fields[1]) is None:
+                values[_fields[1]] = values[_fields[0]]
         return values
 
 
@@ -181,6 +183,14 @@ class BioInfFacility(FacilityBase):
     hsg: str
     _constructor: str = "bioinfiltration_facility_constructor"
 
+    @model_validator(mode="after")
+    def retention_le_total(self):
+        if self.retention_volume_cuft > self.total_volume_cuft:
+            raise ValueError(
+                "retention_volume_cuft must be less than or equal to total_volume_cuft"
+            )
+        return self
+
 
 class RetAndTmntFacility(FacilityBase):
     total_volume_cuft: FLOAT_NON_ZERO
@@ -189,6 +199,14 @@ class RetAndTmntFacility(FacilityBase):
     treatment_drawdown_time_hr: FLOAT_NON_ZERO
     hsg: str
     _constructor: str = "retention_and_treatment_facility_constructor"
+
+    @model_validator(mode="after")
+    def retention_le_total(self):
+        if self.retention_volume_cuft > self.total_volume_cuft:
+            raise ValueError(
+                "retention_volume_cuft must be less than or equal to total_volume_cuft"
+            )
+        return self
 
 
 class TmntFacility(FacilityBase):
@@ -203,6 +221,7 @@ class TmntFacilityWithRetentionOverride(TmntFacility):
     # vegetated tmnt-only BMPs.
     minimum_retention_pct_override: float = Field(
         0,
+        ge=0,
         le=100,
         description=(
             "This parameter can be used to set the long term retention "
