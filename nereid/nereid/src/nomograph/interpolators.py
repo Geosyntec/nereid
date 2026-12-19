@@ -197,7 +197,7 @@ class NomographBase:
 
             def clipped_nomo(*args, **kwargs):
                 res = self.ct2di(*args, **kwargs)
-                return numpy.clip(res, a_min=0, a_max=None)
+                return numpy.clip(res, a_min=0, a_max=1.0)
 
             self._nomo = clipped_nomo
 
