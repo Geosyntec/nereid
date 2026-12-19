@@ -114,6 +114,10 @@ class TreatmentFacilityConstructor:
         **kwargs: dict,
     ) -> dict[str, Any]:
         """This facility has incidental infiltration and a raised underdrain."""
+        if retention_volume_cuft > total_volume_cuft:
+            raise ValueError(
+                "retention_volume_cuft must be less than or equal to total_volume_cuft"
+            )
 
         retention_depth_ft = safe_divide(retention_volume_cuft, area_sqft)
         retention_ddt_hr = safe_divide(retention_depth_ft * 12, inf_rate_inhr)
@@ -147,6 +151,11 @@ class TreatmentFacilityConstructor:
         inf_rate_inhr: float,
         **kwargs: dict,
     ) -> dict[str, Any]:
+        if retention_volume_cuft > total_volume_cuft:
+            raise ValueError(
+                "retention_volume_cuft must be less than or equal to total_volume_cuft"
+            )
+
         retention_depth_ft = safe_divide(retention_volume_cuft, area_sqft)
         retention_ddt_hr = safe_divide(retention_depth_ft * 12, inf_rate_inhr)
 

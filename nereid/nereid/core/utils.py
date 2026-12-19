@@ -81,9 +81,10 @@ def _merge(a: dict, b: dict) -> dict:  # pragma: no cover # used only by main.py
     `a` is modified, `b` is read-only.
     """
     for key in b:
-        if key in a:
-            if isinstance(a[key], dict) and isinstance(b[key], dict):
-                _merge(a[key], b[key])
+        if key in a and isinstance(a[key], dict) and isinstance(b[key], dict):
+            a[key] = _merge(dict(a[key]), b[key])
+        elif isinstance(b[key], dict):
+            a[key] = _merge({}, b[key])
         else:
             a[key] = b[key]
     return a
