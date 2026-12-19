@@ -6,8 +6,60 @@ import pytest
 
 from nereid.src.nomograph.nomo import load_nomograph_mapping
 from nereid.src.tmnt_performance.tasks import effluent_function_map
+from nereid.src.treatment_facility.constructors import (
+    construct_treatment_facility_node_context,
+)
 from nereid.src.watershed.solve_watershed import solve_node
 from nereid.src.wq_parameters import init_wq_parameters
+
+# The SWMM storage units are recorded here by compartment volume and drawdown time,
+# without a footprint. Every facility gets this total depth, so that the facility
+# constructors can compute the compartment depths as they do for an API request. The
+# solver reads the retention depth: a retention compartment under 1 inch deep keeps only
+# part of its share of the treatment volume. Every retention compartment here is deeper
+# than that, so the results do not depend on the value.
+FACILITY_DEPTH_FT = 4.0
+
+
+def construct_facility(swmm_facility):
+    """Build a facility node from a footprint and rates with the facility constructor,
+    then check that it is the SWMM facility: same volumes and drawdown times."""
+    retention_volume_cuft = swmm_facility["retention_volume_cuft"]
+    total_volume_cuft = retention_volume_cuft + swmm_facility["treatment_volume_cuft"]
+    area_sqft = total_volume_cuft / FACILITY_DEPTH_FT
+    retention_depth_in = retention_volume_cuft / area_sqft * 12
+
+    node = construct_treatment_facility_node_context(
+        {
+            "node_id": swmm_facility["node_id"],
+            "regional_subbasin": swmm_facility["regional_subbasin"],
+            "design_storm_depth_inches": swmm_facility["design_storm_depth_inches"],
+            "volume_nomograph": swmm_facility["volume_nomograph"],
+            "flow_nomograph": swmm_facility["flow_nomograph"],
+            "tmnt_performance_facility_type": swmm_facility[
+                "tmnt_performance_facility_type"
+            ],
+            "constructor": "retention_and_treatment_facility_constructor",
+            "total_volume_cuft": total_volume_cuft,
+            "retention_volume_cuft": retention_volume_cuft,
+            "area_sqft": area_sqft,
+            # the rate that empties the retention compartment in the SWMM drawdown time
+            "inf_rate_inhr": retention_depth_in / swmm_facility["retention_ddt_hr"],
+            "treatment_drawdown_time_hr": swmm_facility["treatment_ddt_hr"],
+        }
+    )
+
+    assert node["node_type"] == "volume_based_facility"
+    for compartment in ["retention", "treatment"]:
+        volume_cuft = swmm_facility[f"{compartment}_volume_cuft"]
+        assert node[f"{compartment}_volume_cuft"] == pytest.approx(volume_cuft)
+        if volume_cuft > 0:
+            assert node[f"{compartment}_depth_ft"] > 1 / 12
+            assert node[f"{compartment}_ddt_hr"] == pytest.approx(
+                swmm_facility[f"{compartment}_ddt_hr"]
+            )
+
+    return node
 
 
 @pytest.fixture
@@ -56,10 +108,9 @@ def realistic_graph():
         ("bmp-reg3", "bmp-reg4"),
     ]
 
-    facility_info = {
+    swmm_facilities = {
         "bmp-reg1": {
             "node_id": "bmp-reg1",
-            "node_type": "volume_based_facility",
             "regional_subbasin": "reg1",
             "design_storm_depth_inches": 1,
             "retention_ddt_hr": 96,
@@ -72,7 +123,6 @@ def realistic_graph():
         },
         "bmp-dist1": {
             "node_id": "bmp-dist1",
-            "node_type": "volume_based_facility",
             "regional_subbasin": "reg3",
             "design_storm_depth_inches": 1,
             "retention_ddt_hr": 72,
@@ -85,7 +135,6 @@ def realistic_graph():
         },
         "bmp-redev3": {
             "node_id": "bmp-redev3",
-            "node_type": "volume_based_facility",
             "regional_subbasin": "reg3",
             "design_storm_depth_inches": 1,
             "retention_ddt_hr": 48,
@@ -98,7 +147,6 @@ def realistic_graph():
         },
         "bmp-dist2": {
             "node_id": "bmp-dist2",
-            "node_type": "volume_based_facility",
             "regional_subbasin": "reg3",
             "design_storm_depth_inches": 1,
             "retention_ddt_hr": 120,
@@ -111,7 +159,6 @@ def realistic_graph():
         },
         "bmp-redev2": {
             "node_id": "bmp-redev2",
-            "node_type": "volume_based_facility",
             "regional_subbasin": "reg2",
             "design_storm_depth_inches": 1,
             "retention_ddt_hr": 96,
@@ -124,7 +171,6 @@ def realistic_graph():
         },
         "bmp-redev1": {
             "node_id": "bmp-redev1",
-            "node_type": "volume_based_facility",
             "regional_subbasin": "reg2",
             "design_storm_depth_inches": 1,
             "retention_ddt_hr": 48,
@@ -137,7 +183,6 @@ def realistic_graph():
         },
         "bmp-reg2": {
             "node_id": "bmp-reg2",
-            "node_type": "volume_based_facility",
             "regional_subbasin": "reg2",
             "design_storm_depth_inches": 1,
             "retention_ddt_hr": 480,
@@ -150,7 +195,6 @@ def realistic_graph():
         },
         "bmp-reg4": {
             "node_id": "bmp-reg4",
-            "node_type": "volume_based_facility",
             "regional_subbasin": "reg4",
             "design_storm_depth_inches": 1,
             "retention_ddt_hr": 240,
@@ -163,7 +207,6 @@ def realistic_graph():
         },
         "bmp-redev4": {
             "node_id": "bmp-redev4",
-            "node_type": "volume_based_facility",
             "regional_subbasin": "reg4",
             "design_storm_depth_inches": 1,
             "retention_ddt_hr": 96,
@@ -176,7 +219,6 @@ def realistic_graph():
         },
         "bmp-reg3": {
             "node_id": "bmp-reg3",
-            "node_type": "volume_based_facility",
             "regional_subbasin": "reg3",
             "design_storm_depth_inches": 1,
             "retention_ddt_hr": 48,
@@ -240,6 +282,11 @@ def realistic_graph():
             "eff_area_acres": 24.0,
             "runoff_volume_cuft": 336.0,
         },
+    }
+
+    facility_info = {
+        node_id: construct_facility(swmm_facility)
+        for node_id, swmm_facility in swmm_facilities.items()
     }
 
     node_data = {**facility_info, **land_surface_data}
