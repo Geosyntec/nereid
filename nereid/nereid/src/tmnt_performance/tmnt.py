@@ -67,7 +67,7 @@ def effluent_conc(
     if any([A, B, C, D, E]):
         eff = numpy.nansum([A, B * inf_conc, _C, e1, _D])
 
-    result = float(numpy.nanmin([inf_conc, numpy.nanmax([eff, dl])]))
+    result = float(numpy.nanmax([dl, numpy.nanmin([eff, inf_conc])]))
     result *= conversion_factor_from_to(from_unit=unit, to_unit=inf_unit)
 
     return result
