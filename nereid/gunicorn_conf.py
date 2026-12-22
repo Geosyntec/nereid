@@ -20,7 +20,10 @@ workers_per_core = float(workers_per_core_str)
 default_web_concurrency = workers_per_core * cores
 if web_concurrency_str:
     web_concurrency = int(web_concurrency_str)
-    assert web_concurrency > 0
+    if web_concurrency <= 0:
+        raise ValueError(
+            f"WEB_CONCURRENCY must be greater than zero, got {web_concurrency}."
+        )
 else:
     web_concurrency = max(int(default_web_concurrency), 2)
 

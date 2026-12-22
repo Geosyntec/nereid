@@ -8,9 +8,6 @@ def compute_simple_facility_volume_capture(
 ) -> dict[str, Any]:
     inflow_volume = data.get(f"{vol_col}_inflow", 0)
 
-    data["node_errors"] = []
-    data["node_warnings"] = []
-
     # check if we are solving for dry weather water balance, and if so, is there
     # an override condition
     dwf_override = data.get("eliminate_all_dry_weather_flow_override")

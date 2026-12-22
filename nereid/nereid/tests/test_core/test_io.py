@@ -119,3 +119,23 @@ def test_parse_api_recognize(
         assert len(msg) == 0, msg
     else:
         assert len(msg) > 0, msg
+
+
+def test_parse_joins_raises_if_join_changes_row_count(monkeypatch):
+    # Duplicate keys in the reference table turn one input row into two.
+    table = pandas.DataFrame({"key": ["a", "a"], "value": [1, 2]})
+    monkeypatch.setattr(io, "load_ref_data", lambda tablename, context: (table, []))
+
+    df = pandas.DataFrame({"key": ["a", "b"]})
+    params = [
+        {
+            "other": "table",
+            "how": "left",
+            "left_on": "key",
+            "right_on": "key",
+            "indicator": True,
+        }
+    ]
+
+    with pytest.raises(ValueError, match="changed the number of rows from 2 to 3"):
+        io.parse_joins(df, params, "section", "object", context={}, messages=[])

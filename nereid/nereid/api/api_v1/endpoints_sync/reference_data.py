@@ -5,9 +5,9 @@ from typing import Any, Callable
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.requests import Request
-from fastapi.responses import FileResponse, ORJSONResponse
+from fastapi.responses import FileResponse
 
-from nereid.api.utils import get_valid_context, templates
+from nereid.api.utils import get_valid_context, resolve_data_file, templates
 from nereid.core.io import load_file, load_json, load_ref_data
 from nereid.models.reference_models import ReferenceDataResponse
 from nereid.src.nomograph.nomo import load_nomograph_mapping
@@ -19,13 +19,13 @@ router = APIRouter()
 async def get_reference_data_file(
     context: dict = Depends(get_valid_context), filename: str = ""
 ) -> FileResponse:
-    filepath = Path(context.get("data_path", "")) / filename
-    state, region = context["state"], context["region"]
+    filepath = resolve_data_file(context, filename)
 
     if filepath.is_file():
         return FileResponse(filepath)
 
     else:
+        state, region = context["state"], context["region"]
         detail = f"state '{state}', region '{region}', or filename '{filename}' not found. {filepath}"
         raise HTTPException(status_code=400, detail=detail)
 
@@ -34,12 +34,11 @@ async def get_reference_data_file(
     "/reference_data",
     tags=["reference_data"],
     response_model=ReferenceDataResponse,
-    response_class=ORJSONResponse,
 )
 async def get_reference_data_json(
     context: dict = Depends(get_valid_context), filename: str = ""
 ) -> dict[str, Any]:
-    filepath = Path(context.get("data_path", "")) / filename
+    filepath = resolve_data_file(context, filename)
     state, region = context["state"], context["region"]
 
     if filepath.is_file():
@@ -106,7 +105,6 @@ async def get_nomograph(
 @router.get(
     "/reference_data/{table}",
     tags=["reference_data"],
-    response_class=ORJSONResponse,
 )
 async def get_reference_data_table(
     table: str, context: dict = Depends(get_valid_context)

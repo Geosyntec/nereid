@@ -1,7 +1,6 @@
 from typing import Any
 
 from fastapi import APIRouter, Body, Depends
-from fastapi.responses import ORJSONResponse
 
 from nereid.api.utils import get_valid_context
 from nereid.models.land_surface_models import (
@@ -17,7 +16,6 @@ router = APIRouter()
     "/land_surface/loading",
     tags=["land_surface", "loading"],
     response_model=LandSurfaceResponse,
-    response_class=ORJSONResponse,
 )
 async def calculate_loading(
     land_surfaces: LandSurfaces = Body(...),

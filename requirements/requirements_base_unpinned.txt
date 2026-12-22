@@ -1,8 +1,8 @@
-networkx>=3.4,<3.5
-orjson
+matplotlib
+networkx>=3.4
+fast-sugiyama>=0.5
 pandas
 Pint
-pyarrow
 pydantic>=2.4,<3.0
 pydantic_settings
 python-dotenv
