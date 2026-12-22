@@ -102,11 +102,17 @@ def compute_volume_capture_with_nomograph(
         data["node_errors"].append(msg)
         return data
 
-    # writeup step 3-a. This volume reduction is calculated, but is
-    # not used until the next-downstream facility.
+    # writeup step 3-a. This incremental volume reduction is calculated for the
+    # remaining unretained design volume entering this node, and is not used
+    # until the next-downstream facility.
+    remaining_design_vol = max(
+        0.0,
+        data["during_storm_design_vol_cuft_cumul"]
+        - data.get("vol_reduction_cuft_upstream", 0.0),
+    )
     data["vol_reduction_cuft"] = max(
-        0,
-        (data["retained_pct"] / 100) * (data["design_volume_cuft_cumul"]),
+        0.0,
+        (data["retained_pct"] / 100) * remaining_design_vol,
     )
 
     return data
@@ -196,7 +202,9 @@ def compute_volume_based_standalone_facility(
     retained_percent = min(100, 100 * compartments[0]["performance"])
     # min retention pct is meant to estimate incidental retention performance of
     # vegetated tmnt-only BMPs.
-    minimum_retention_pct_override = data.get("minimum_retention_pct_override", 0.0)
+    minimum_retention_pct_override = max(
+        0.0, min(100.0, float(data.get("minimum_retention_pct_override") or 0.0))
+    )
     retained_percent = max(retained_percent, minimum_retention_pct_override)
     captured_percent = max(retained_percent, 100 * compartments[1]["performance"])
     treated_percent = captured_percent - retained_percent
@@ -400,8 +408,17 @@ def compute_volume_based_nested_facility(
 
     retained_pct = min(retained_pct, captured_pct, 100)
 
+    # min retention pct is meant to estimate incidental retention performance of
+    # vegetated tmnt-only BMPs.
+    minimum_retention_pct_override = max(
+        0.0, min(100.0, float(data.get("minimum_retention_pct_override") or 0.0))
+    )
+    retained_pct = max(retained_pct, minimum_retention_pct_override)
+
     captured_pct = (
-        captured_pct if data.get("treatment_volume_cuft", 0.0) > 0 else retained_pct
+        max(retained_pct, captured_pct)
+        if data.get("treatment_volume_cuft", 0.0) > 0
+        else retained_pct
     )
 
     treated_pct = captured_pct - retained_pct
@@ -466,8 +483,8 @@ def compute_flow_based_facility(
 
     tc = data.get("tributary_area_tc_min")
     if tc is None or tc < 5:
-        tc = 5
         msg = f"overriding tributary_area_tc_min from '{tc}' to 5 minutes."
+        tc = 5
         data["node_warnings"].append(msg)
 
     intensity = data["design_intensity_inhr"] = design_intensity_inhr(
@@ -517,8 +534,8 @@ def compute_dry_well_facility(
 
     tc = data.get("tributary_area_tc_min")
     if tc is None or tc < 5:
-        tc = 5
         msg = f"overriding tributary_area_tc_min from '{tc}' to 5 minutes."
+        tc = 5
         data["node_warnings"].append(msg)
 
     # check flow nomo

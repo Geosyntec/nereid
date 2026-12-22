@@ -55,13 +55,17 @@ def effluent_conc(
 
     eff = inf_conc  # assume no treatment
 
-    # force log(0) to return 0 instead of undefined.
-    _C = 0
+    # force log(0) and 0**negative to return 0 instead of undefined.
+    _C = 0.0
+    _D = 0.0
     if inf_conc > 0:
         _C = C * numpy.log(inf_conc)
+        _D = D * (inf_conc**E) * e2
+    elif E >= 0:
+        _D = D * (inf_conc**E) * e2
 
     if any([A, B, C, D, E]):
-        eff = numpy.nansum([A, B * inf_conc, _C, e1, D * (inf_conc**E) * e2])
+        eff = numpy.nansum([A, B * inf_conc, _C, e1, _D])
 
     result = float(numpy.nanmax([dl, numpy.nanmin([eff, inf_conc])]))
     result *= conversion_factor_from_to(from_unit=unit, to_unit=inf_unit)
