@@ -2,9 +2,7 @@ name: Test
 
 on:
   push:
-    branches:
-      - develop
-      - main
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -12,12 +10,11 @@ jobs:
   python-test:
     runs-on: ubuntu-latest
     steps:
-      - run: sudo apt-get install graphviz
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v7
         with:
-          python-version: "3.11"
+          python-version: "3.14"
           cache: "pip"
       - name: Install Deps
         run: pip install -r requirements/requirements_dev.txt
@@ -29,13 +26,13 @@ jobs:
   python-test-install:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        python-version: ["3.13", "3.14", "3.15"]
     steps:
-      - run: sudo apt-get install graphviz
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: "pip"
@@ -52,13 +49,13 @@ jobs:
   python-edge-test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        python-version: ["3.13", "3.14", "3.15"]
     steps:
-      - run: sudo apt-get install graphviz
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: "pip"
@@ -78,7 +75,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: build stack
         run: |
           docker --version
@@ -91,12 +88,12 @@ jobs:
           docker compose exec -T nereid-tests coverage report -m
           docker compose exec -T nereid-tests coverage xml && cat coverage.xml > ./coverage.xml
       - name: upload coverage
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v7
 
   test-edge:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: build stack
         run: |
           docker --version

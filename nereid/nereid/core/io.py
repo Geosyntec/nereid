@@ -6,9 +6,9 @@ from pathlib import Path
 from typing import Any, TypeAlias
 
 import numpy
-import orjson as json
 import pandas
 import yaml
+from pydantic_core import from_json
 
 logger = logging.getLogger("nereid.core")
 
@@ -46,7 +46,7 @@ def load_multiple_cfgs(files: list[PathType]) -> dict[str, Any]:
 def load_json(filepath: PathType) -> dict[str, Any]:
     """load cached json file"""
     f = load_file(filepath)
-    contents: dict[str, Any] = json.loads(f)
+    contents: dict[str, Any] = from_json(f)
     return contents
 
 
@@ -215,7 +215,7 @@ def parse_joins(
                     )
                     if "warnings" not in df:
                         df["warnings"] = ""
-                    df.loc[df["_merge"] != "both", "warnings"] += (
+                    df.loc[df["_merge"] != "both", "warnings"] += (  # type: ignore
                         f"Warning: unable join '{j['left_on']}' from {tablename} to '{j['right_on']}' "
                         f"for reference data in {config_section}:{config_object}.\n"
                     )
@@ -225,7 +225,11 @@ def parse_joins(
                 f"unable to merge {tablename} in {config_section}:{config_object}\n{e}"
             )
 
-    assert len(df) == len(df_input)
+    if len(df) != len(df_input):
+        raise ValueError(
+            f"ERROR: joins for {config_section}:{config_object} changed the number "
+            f"of rows from {len(df_input)} to {len(df)}."
+        )
 
     return df, messages
 

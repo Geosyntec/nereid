@@ -84,7 +84,12 @@ class LandSurfaceDetails(LandSurfaceBase):
     surface_key: Annotated[str, Field(...), BeforeValidator(str)]
     area_acres: float
     imp_area_acres: float
-    surface_id: Annotated[str, Field(...), BeforeValidator(str)]
+    # None when the surface_key does not join to the reference data.
+    surface_id: Annotated[
+        str | None,
+        Field(...),
+        BeforeValidator(lambda v: v if v is None else str(v)),
+    ]
     perv_ro_depth_inches: float
     imp_ro_depth_inches: float
     perv_ro_coeff: float

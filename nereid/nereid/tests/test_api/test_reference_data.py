@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import matplotlib
 import pytest
 
@@ -63,6 +65,23 @@ def test_ref_data_file(client, query, isvalid):
         assert response.status_code == 200
     else:
         assert response.status_code == 400
+
+
+@pytest.mark.parametrize("route", ["reference_data", "reference_data_file"])
+@pytest.mark.parametrize(
+    "filename",
+    [
+        "../../../__init__.py",  # climbs out of the data directory
+        str(Path(__file__).resolve()),  # absolute path
+    ],
+    ids=["relative", "absolute"],
+)
+def test_ref_data_rejects_files_outside_data_dir(client, route, filename):
+    # Both files exist, so only the path check can produce this response.
+    response = client.get(f"api/v1/{route}", params={"filename": filename})
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Invalid filename"
 
 
 @pytest.mark.parametrize(

@@ -1,7 +1,6 @@
 from typing import Any
 
 from fastapi import APIRouter, Body, Depends
-from fastapi.responses import ORJSONResponse
 
 from nereid.api.utils import get_valid_context
 from nereid.models.treatment_site_models import (
@@ -17,7 +16,6 @@ router = APIRouter()
     "/treatment_site/validate",
     tags=["treatment_site", "validate"],
     response_model=TreatmentSiteResponse,
-    response_class=ORJSONResponse,
 )
 async def initialize_treatment_site(
     treatment_sites: TreatmentSites = Body(...),

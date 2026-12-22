@@ -1,13 +1,14 @@
 [build-system]
-requires = ["setuptools>=64.0"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "nereid-engine"
 description = "Water quality engine for computing graph-based land surface load aggregation and BMP effectiveness."
 readme = "README.md"
-requires-python = ">=3.10"
-license = { "text" = "BSD-3-Clause" }
+requires-python = ">=3.13"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
 # url = "https://github.com/Geosyntec/nereid"
 authors = [{ name = "Austin Orr", email = "aorr@geosyntec.com" }]
 classifiers = [
@@ -16,20 +17,18 @@ classifiers = [
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Typing :: Typed",
     "Development Status :: 5 - Production/Stable",
     "Environment :: Web Environment",
     "Framework :: FastAPI",
     "Framework :: Celery",
     "Framework :: Pydantic",
-    "License :: OSI Approved :: BSD License",
 ]
 dependencies = [
-    "networkx>=3.4,<3.5",
-    "orjson",
+    "networkx>=3.4",
     "pandas",
     "Pint",
     "pydantic>=2",
@@ -57,8 +56,8 @@ where = ["nereid"]
 "*" = ["_no_git*"]
 
 [project.optional-dependencies]
-extras = ["graphviz", "matplotlib", "pydot"]
-async-worker = ["celery[redis]", "nereid-engine[extras]"]
+extras = ["matplotlib", "fast_sugiyama"]
+async-worker = ["celery[redis]", "tenacity", "nereid-engine[extras]"]
 base-app = [
     "fastapi",
     "brotli-asgi",
@@ -68,7 +67,14 @@ base-app = [
     "websockets",
 ]
 app = ["nereid-engine[async-worker]", "nereid-engine[base-app]"]
-test = ["coverage", "httpx", "pytest", "pytest-cov", "pytest-xdist"]
+test = [
+    "nereid-engine[extras]",
+    "coverage",
+    "httpx2",
+    "pytest",
+    "pytest-cov",
+    "pytest-xdist",
+]
 dev = [
     "nereid-engine[app]",
     "nereid-engine[test]",
@@ -92,9 +98,10 @@ select = [
     "C",    # flake8-comprehensions
     "B",    # flake8-bugbear
     "PERF", # Perflint
+    "S101", # assert: python -O strips asserts, so runtime checks must raise
 ]
 ignore = [
-    "E501", # line too long, handled by black
+    "E501", # line too long, handled by ruff format
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -106,6 +113,9 @@ ignore = [
 ]
 "**/nereid/factory.py" = [
     "B008", # do not perform function calls in argument defaults
+]
+"**/tests/*" = [
+    "S101", # pytest uses assert
 ]
 
 [[tool.mypy.overrides]]
