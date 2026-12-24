@@ -3,6 +3,7 @@ import json
 import pytest
 
 from nereid.models import land_surface_models
+from nereid.tests.utils import poll_testclient_url
 
 
 @pytest.mark.parametrize("details", ["true", "false"])
@@ -55,3 +56,39 @@ def test_get_land_surface_loading(
     except AssertionError:  # pragma: no cover
         print(json.dumps(grjson, indent=2))
         raise
+
+
+def test_land_surface_details_failed_join(client):
+    """A surface_key that is not in the reference data has no surface_id to report.
+
+    It must be null, not the text "nan" or "0". The other fields hold the values that
+    the calculation used.
+    """
+    area = {"area_acres": 2.0, "imp_area_acres": 1.0}
+    payload = {
+        "land_surfaces": [
+            {"node_id": "0", "surface_key": "10101100-RESMF-A-5", **area},
+            {"node_id": "1", "surface_key": "NOT_A_SURFACE_KEY", **area},
+        ]
+    }
+
+    response = client.post("api/v1/land_surface/loading?details=true", json=payload)
+    assert response.status_code == 200, response.content
+
+    result_route = response.json()["result_route"]
+    if result_route:
+        response = poll_testclient_url(client, result_route)
+        assert response.status_code == 200, response.content
+
+    data = response.json()["data"]
+    joined, failed = sorted(data["details"], key=lambda dct: dct["node_id"])
+
+    assert joined["surface_id"] == "10101100-RESMF-A-5"
+    assert joined["is_developed"] is True
+    assert joined["runoff_volume_cuft"] > 0
+
+    assert failed["surface_id"] is None
+    assert failed["is_developed"] is False
+    assert failed["runoff_volume_cuft"] == 0
+
+    assert any("land_surface_table" in msg for msg in data["errors"])
