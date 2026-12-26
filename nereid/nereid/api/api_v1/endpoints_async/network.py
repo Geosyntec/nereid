@@ -74,7 +74,7 @@ async def get_subgraph_network_as_img(
     request: Request,
     task_id: str,
     media_type: str = Query("svg"),
-    npi: float = Query(4.0),
+    npi: float = Query(4.0, gt=0, allow_inf_nan=False),
     timeout: float | None = Query(None, le=10.0, gt=0.0),
 ) -> dict[str, Any] | Any:
     if media_type != "svg":
@@ -116,7 +116,7 @@ async def network_solution_sequence(
         ...,
         openapi_examples=network_models.GraphExamples,  # type: ignore[arg-type]
     ),
-    min_branch_size: int = Query(4),
+    min_branch_size: int = Query(4, ge=2),
 ) -> dict[str, Any]:
     task = bg.solution_sequence.s(  # type: ignore
         graph=graph.model_dump(by_alias=True), min_branch_size=min_branch_size
@@ -146,7 +146,7 @@ async def get_network_solution_sequence_as_img(
     request: Request,
     task_id: str,
     media_type: str = Query("svg"),
-    npi: float = Query(4.0),
+    npi: float = Query(4.0, gt=0, allow_inf_nan=False),
     timeout: float | None = Query(None, le=10.0, gt=0.0),
 ) -> dict[str, Any] | Any:
     if media_type != "svg":

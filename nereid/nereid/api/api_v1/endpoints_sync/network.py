@@ -47,7 +47,7 @@ async def subgraph_network(
 )
 async def subgraph_network_as_img(
     subgraph_req: network_models.SubgraphRequest = Body(...),
-    npi: float = Query(4.0),
+    npi: float = Query(4.0, gt=0, allow_inf_nan=False),
 ) -> StreamingResponse:
     kwargs = subgraph_req.model_dump(by_alias=True)
     graph_dict = kwargs["graph"]
@@ -77,7 +77,7 @@ async def network_solution_sequence(
         ...,
         openapi_examples=network_models.GraphExamples,
     ),
-    min_branch_size: int = Query(4),
+    min_branch_size: int = Query(4, ge=2),
 ) -> dict[str, Any]:
     g = graph.model_dump(by_alias=True)
     data = tasks.solution_sequence(graph=g, min_branch_size=min_branch_size)
@@ -90,8 +90,8 @@ async def network_solution_sequence_as_img(
         ...,
         openapi_examples=network_models.GraphExamples,
     ),
-    min_branch_size: int = Query(4),
-    npi: float = Query(4.0),
+    min_branch_size: int = Query(4, ge=2),
+    npi: float = Query(4.0, gt=0, allow_inf_nan=False),
 ) -> StreamingResponse:
     _g = thin_graph_dict(graph.model_dump(by_alias=True))
     g = nx.DiGraph(graph_factory(_g))
