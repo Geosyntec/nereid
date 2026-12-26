@@ -3,9 +3,12 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import HTTPException, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import Response
 from fastapi.templating import Jinja2Templates
 from pydantic import TypeAdapter
+from pydantic_core import to_json
 
 from nereid.core.config import nereid_path
 from nereid.core.context import get_request_context, validate_request_context
@@ -48,6 +51,23 @@ def resolve_data_file(context: dict[str, Any], filename: str) -> Path:
         raise HTTPException(status_code=400, detail="Invalid filename")
 
     return filepath
+
+
+async def request_validation_error(_: Request, exc: Exception) -> Response:
+    """Answer a request that failed validation with FastAPI's usual 422 body.
+
+    The body repeats the rejected input. FastAPI writes it with stdlib `json`, which
+    raises on NaN and Infinity, so the client gets a 500 instead of the reason. This
+    writes them as null, like every other response.
+    """
+    if not isinstance(exc, RequestValidationError):  # pragma: no cover
+        raise exc
+    content = {"detail": jsonable_encoder(exc.errors())}
+    return Response(
+        to_json(content, inf_nan_mode="null"),
+        status_code=422,
+        media_type="application/json",
+    )
 
 
 @cache
