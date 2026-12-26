@@ -289,6 +289,19 @@ def test_get_render_solution_sequence(
         assert response.status_code == 200
 
 
+@pytest.mark.parametrize("route", ["subgraph", "solution_sequence"])
+def test_get_image_of_a_task_that_is_not_done(client, async_mode, route):
+    """An unknown task id is always pending, so this does not depend on timing."""
+    if async_mode:
+        response = client.get(f"api/v1/network/{route}/not-a-task/img")
+
+        assert response.status_code == 200, response.content
+        srjson = response.json()
+        assert srjson["task_id"] == "not-a-task"
+        assert srjson["status"] == "PENDING"
+        assert srjson["data"] is None
+
+
 def test_get_render_solution_sequence_bad_media_type(
     client, solution_sequence_response
 ):
