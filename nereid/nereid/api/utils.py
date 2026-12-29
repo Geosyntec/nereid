@@ -2,7 +2,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from fastapi import HTTPException, Request
+from fastapi import Body, Depends, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import Response
@@ -12,6 +12,10 @@ from pydantic_core import to_json
 
 from nereid.core.config import nereid_path
 from nereid.core.context import get_request_context, validate_request_context
+from nereid.models.treatment_facility_models import (
+    TreatmentFacilities,
+    validate_treatment_facility_models,
+)
 
 templates = Jinja2Templates(directory=f"{nereid_path}/static/templates")
 
@@ -99,4 +103,18 @@ def json_response(model: Any, content: Any) -> Response:
     validated = adapter.validate_python(content, from_attributes=True)
     return Response(
         adapter.dump_json(validated, by_alias=True), media_type="application/json"
+    )
+
+
+def validate_facility_request(
+    treatment_facilities: TreatmentFacilities = Body(...),
+    context: dict = Depends(get_valid_context),
+) -> tuple[TreatmentFacilities, dict[str, Any]]:
+    unvalidated_data = treatment_facilities.model_dump()["treatment_facilities"]
+
+    valid_models = validate_treatment_facility_models(unvalidated_data, context)
+
+    return (
+        TreatmentFacilities.model_validate({"treatment_facilities": valid_models}),
+        context,
     )

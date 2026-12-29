@@ -1,31 +1,16 @@
 from typing import Any
 
-from fastapi import APIRouter, Body, Depends, Request
+from fastapi import APIRouter, Depends, Request
 
 import nereid.bg_worker as bg
 from nereid.api.async_utils import run_task, standard_json_response
-from nereid.api.utils import get_valid_context
+from nereid.api.utils import validate_facility_request
 from nereid.models.treatment_facility_models import (
     TreatmentFacilities,
     TreatmentFacilitiesResponse,
-    validate_treatment_facility_models,
 )
 
 router = APIRouter()
-
-
-def validate_facility_request(
-    treatment_facilities: TreatmentFacilities = Body(...),
-    context: dict = Depends(get_valid_context),
-) -> tuple[TreatmentFacilities, dict[str, Any]]:
-    unvalidated_data = treatment_facilities.model_dump()["treatment_facilities"]
-
-    valid_models = validate_treatment_facility_models(unvalidated_data, context)
-
-    return (
-        TreatmentFacilities.model_construct(treatment_facilities=valid_models),
-        context,
-    )
 
 
 @router.post(
