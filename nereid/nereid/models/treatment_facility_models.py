@@ -1,14 +1,23 @@
-from typing import Annotated, Any, TypeAlias
+from typing import Annotated, Any, TypeAlias, final
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from nereid.core.utils import validate_with_discriminator
-from nereid.models.node import Node
+from nereid.models.node import STR_NON_EMPTY, Node
 from nereid.models.response_models import JSONAPIResponse
 
 
 class _Base(Node):
-    facility_type: str
+    # A blank type is refused. A type that we do not recognize is not: it gets the fallback
+    # in `validate_treatment_facility_models`.
+    facility_type: STR_NON_EMPTY
+
+
+@final
+class Facility(_Base):
+    """This is a placeholder facility of any type."""
+
+    model_config = {"extra": "allow"}
 
 
 FLOAT_NON_ZERO = Annotated[float, Field(..., gt=0.0)]
@@ -243,8 +252,13 @@ class PermPoolFacility(FacilityBase):
         return data
 
 
-STRUCTURAL_FACILITY_TYPE: TypeAlias = (  # Used only for the openapi spec, not for validation
-    PermPoolFacility
+# These types are for the openapi spec. A request always matches Facility, which first
+# validates user input for the node_id and facility_type fields and then keeps extra fields
+# for the `validate_treatment_facility_models` function which then picks and validates the
+# real model.
+STRUCTURAL_FACILITY_TYPE: TypeAlias = Annotated[
+    Facility
+    | PermPoolFacility
     | RetAndTmntFacility
     | BioInfFacility
     | FlowAndRetFacility
@@ -262,8 +276,9 @@ STRUCTURAL_FACILITY_TYPE: TypeAlias = (  # Used only for the openapi spec, not f
     | SimpleFacility
     | SimpleTmntFacility
     | SimpleRetFacility
-    | NTFacility
-)
+    | NTFacility,
+    Field(union_mode="left_to_right"),
+]
 
 
 TREATMENT_FACILITY_MODELS = [
@@ -482,7 +497,7 @@ EXAMPLE_TREATMENT_FACILITIES: dict = {
 
 
 class TreatmentFacilities(BaseModel):
-    treatment_facilities: list[dict[str, Any] | STRUCTURAL_FACILITY_TYPE]
+    treatment_facilities: list[STRUCTURAL_FACILITY_TYPE]
     errors: list[str] | None = None
     model_config = {"json_schema_extra": {"example": EXAMPLE_TREATMENT_FACILITIES}}
 

@@ -11,7 +11,7 @@ Metadata = Annotated[dict, Field(default_factory=dict)]
 
 # https://github.com/jsongraph/json-graph-specification
 class Node(BaseModel):
-    id_: StrictStr | None = Field(None, alias="id")
+    id_: StrictStr = Field(..., alias="id")
     metadata: Metadata
 
 

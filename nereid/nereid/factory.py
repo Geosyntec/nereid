@@ -3,6 +3,7 @@ from typing import Any
 
 from brotli_asgi import BrotliMiddleware
 from fastapi import Depends, FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.docs import get_redoc_html
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -10,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 
 from nereid.api import sync_router
 from nereid.api.docs import get_better_swagger_ui_html
-from nereid.api.utils import get_valid_context
+from nereid.api.utils import get_valid_context, request_validation_error
 from nereid.core import io
 from nereid.core.config import nereid_path, settings
 from nereid.models.response_models import JSONAPIResponse
@@ -43,6 +44,7 @@ def create_app(
     )
     app._settings = _settings  # type: ignore
     app._context_cache = {}  # type: ignore
+    app.add_exception_handler(RequestValidationError, request_validation_error)
 
     static_path = nereid_path / "static"
     app.mount("/static", StaticFiles(directory=static_path), name="static")

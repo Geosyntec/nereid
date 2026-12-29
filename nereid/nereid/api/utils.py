@@ -2,13 +2,20 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from fastapi import HTTPException, Request
+from fastapi import Body, Depends, HTTPException, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import Response
 from fastapi.templating import Jinja2Templates
 from pydantic import TypeAdapter
+from pydantic_core import to_json
 
 from nereid.core.config import nereid_path
 from nereid.core.context import get_request_context, validate_request_context
+from nereid.models.treatment_facility_models import (
+    TreatmentFacilities,
+    validate_treatment_facility_models,
+)
 
 templates = Jinja2Templates(directory=f"{nereid_path}/static/templates")
 
@@ -50,6 +57,23 @@ def resolve_data_file(context: dict[str, Any], filename: str) -> Path:
     return filepath
 
 
+async def request_validation_error(_: Request, exc: Exception) -> Response:
+    """Answer a request that failed validation with FastAPI's usual 422 body.
+
+    The body repeats the rejected input. FastAPI writes it with stdlib `json`, which
+    raises on NaN and Infinity, so the client gets a 500 instead of the reason. This
+    writes them as null, like every other response.
+    """
+    if not isinstance(exc, RequestValidationError):  # pragma: no cover
+        raise exc
+    content = {"detail": jsonable_encoder(exc.errors())}
+    return Response(
+        to_json(content, inf_nan_mode="null"),
+        status_code=422,
+        media_type="application/json",
+    )
+
+
 @cache
 def _adapter(model: Any) -> TypeAdapter[Any]:
     return TypeAdapter(model)
@@ -79,4 +103,18 @@ def json_response(model: Any, content: Any) -> Response:
     validated = adapter.validate_python(content, from_attributes=True)
     return Response(
         adapter.dump_json(validated, by_alias=True), media_type="application/json"
+    )
+
+
+def validate_facility_request(
+    treatment_facilities: TreatmentFacilities = Body(...),
+    context: dict = Depends(get_valid_context),
+) -> tuple[TreatmentFacilities, dict[str, Any]]:
+    unvalidated_data = treatment_facilities.model_dump()["treatment_facilities"]
+
+    valid_models = validate_treatment_facility_models(unvalidated_data, context)
+
+    return (
+        TreatmentFacilities.model_validate({"treatment_facilities": valid_models}),
+        context,
     )

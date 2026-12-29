@@ -12,7 +12,7 @@ class LandSurface(Node):
     surface_key: Annotated[
         str, Field(..., examples=["104506-RESSFH-B-5"]), BeforeValidator(str)
     ]
-    area_acres: float = Field(..., gt=0.0)
+    area_acres: float = Field(..., ge=0.0)
     imp_area_acres: float = Field(..., ge=0.0)
 
 

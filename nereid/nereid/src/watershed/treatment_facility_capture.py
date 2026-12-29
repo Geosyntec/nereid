@@ -139,17 +139,21 @@ def compute_volume_based_standalone_facility(
     ret_ddt_hr = data.get("retention_ddt_hr", 0.0)
     trt_ddt_hr = data.get("treatment_ddt_hr", 0.0)
 
-    ret_depth_ft = data.get("retention_depth_ft", 0.0)
-    trt_depth_ft = data.get("treatment_depth_ft", 0.0)
+    ret_depth_in = data.get("retention_depth_ft", 0.0) * 12
 
     design_volume = data["design_volume_cuft_cumul"]
 
-    if ret_depth_ft > 1 / 12 and trt_depth_ft > 1 / 12:
+    if ret_vol_cuft > 0 and trt_vol_cuft > 0:
         q_ret = safe_divide(ret_vol_cuft, (ret_ddt_hr * 3600))
         q_trt = safe_divide(trt_vol_cuft, (trt_ddt_hr * 3600))
         q_tot = q_ret + q_trt
 
-        ret_mvol = (trt_vol_cuft * safe_divide(q_ret, q_tot)) + ret_vol_cuft
+        # The retention compartment keeps draining while the treatment compartment
+        # empties, so a share of the treatment volume counts as retention. A retention
+        # compartment under 1 inch deep gets part of that share: none at zero depth,
+        # all of it at 1 inch. A hard cutoff at any depth makes the result jump there.
+        credit = min(1.0, ret_depth_in) ** 3
+        ret_mvol = (credit * trt_vol_cuft * safe_divide(q_ret, q_tot)) + ret_vol_cuft
         trt_mvol = trt_vol_cuft + ret_vol_cuft - ret_mvol
 
         ret_mddt = safe_divide(ret_mvol, (q_ret * 3600))

@@ -48,9 +48,9 @@ clean-pyc: ## remove Python file artifacts
 
 clean-test: ## remove test and coverage artifacts
 	rm -fr .tox/
-	rm -fr .coverage
 	rm -fr htmlcov/
 	find . -name '.pytest_cache' -exec rm -fr {} +
+	find . -name '.coverage' -exec rm -fr {} +
 	rm -fr .mypy_cache
 
 restart: ## restart the redis server and the background workers
