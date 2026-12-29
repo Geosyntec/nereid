@@ -1,5 +1,3 @@
-from typing import Any
-
 from pydantic import BaseModel
 
 from nereid.models.land_surface_models import LandSurface
@@ -396,9 +394,7 @@ EXAMPLE_WATERSHED: dict = {
 class Watershed(BaseModel):
     graph: Graph
     land_surfaces: list[LandSurface] | None = None
-    treatment_facilities: (
-        list[dict[str, Any]] | list[STRUCTURAL_FACILITY_TYPE] | None
-    ) = None
+    treatment_facilities: list[STRUCTURAL_FACILITY_TYPE] | None = None
     treatment_sites: list[TreatmentSite] | None = None
     previous_results: list[PreviousResult] | None = None
 
