@@ -23,7 +23,7 @@ TMNT_SITES_EXAMPLE: dict = {
         },
         {
             "node_id": "WQMP-1a-tmnt",
-            "facility_type": "nt",
+            "facility_type": "no_treatment",
             "area_pct": 25,
             "captured_pct": 0,
             "retained_pct": 0,
@@ -37,7 +37,7 @@ TMNT_SITES_EXAMPLE: dict = {
         },
         {
             "node_id": "WQMP-1b-tmnt",
-            "facility_type": "nt",
+            "facility_type": "no_treatment",
             "area_pct": 25,
             "captured_pct": 0,
             "retained_pct": 0,

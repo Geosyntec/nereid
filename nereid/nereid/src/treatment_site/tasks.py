@@ -29,8 +29,15 @@ def initialize_treatment_sites(
         if sites:
             _df = pandas.DataFrame(sites)
 
+            errors = {}
             remainder_data = []
             for node, g in _df.groupby("node_id"):
+                errors[node] = [
+                    f"ERROR: facility_type '{facility_type}' is not in the config. Its "
+                    "area, captured, and retained percentages are used as entered."
+                    for facility_type in g["facility_type"].unique()
+                    if facility_type not in tmnt_map
+                ]
                 remainder = 100 - g["area_pct"].sum()
                 remainder_data.append(
                     {
@@ -45,9 +52,9 @@ def initialize_treatment_sites(
                 pandas.concat([_df, pandas.DataFrame(remainder_data)])
                 .fillna(0)
                 .assign(
-                    tmnt_performance_facility_type=lambda df: df[
-                        "facility_type"
-                    ].replace(tmnt_map)
+                    tmnt_performance_facility_type=lambda df: df["facility_type"].map(
+                        tmnt_map
+                    )
                 )
             )
 
@@ -59,6 +66,9 @@ def initialize_treatment_sites(
                 }
                 for key, g in df.groupby("node_id")
             ]
+            for site in tmnt_sites:
+                if errors[site["node_id"]]:
+                    site["errors"] = errors[site["node_id"]]
 
         response["treatment_sites"] = tmnt_sites
 
